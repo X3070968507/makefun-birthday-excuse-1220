@@ -12,8 +12,12 @@ MAX_CHARS = 200
 
 
 def validate(line: str) -> None:
-    if not line or "\n" in line or "\r" in line:
-        raise ValueError("entry must be exactly one non-empty line")
+    if not line or line != line.strip():
+        raise ValueError("entry must be one non-empty line with no outer whitespace")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in line):
+        raise ValueError("entry must not contain control characters")
+    if "  " in line:
+        raise ValueError("entry must not contain double spaces")
     if len(line) > MAX_CHARS:
         raise ValueError(f"entry is {len(line)} chars, limit is {MAX_CHARS}")
 
