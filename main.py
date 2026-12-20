@@ -35,8 +35,15 @@ def main() -> int:
     out = output_dir()
     out.mkdir(parents=True, exist_ok=True)
     target = out / "entry.txt"
-    target.write_text(LINE + "\n", encoding="utf-8")
-    os.chmod(target, 0o644)
+    payload = (LINE + "\n").encode("utf-8")
+    tmp = out / ".entry.txt.tmp"
+    tmp.write_bytes(payload)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, target)
+    if target.read_bytes() != payload:
+        raise RuntimeError("read-back verification failed: bytes differ")
+    if target.stat().st_mode & 0o777 != 0o644:
+        raise RuntimeError("read-back verification failed: mode is not 0644")
     print(LINE)
     return 0
 
